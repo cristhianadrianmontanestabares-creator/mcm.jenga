@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Jenga Matemático — Múltiplos en Equilibrio</title>
+<style>
+  :root{
+    --bg:#ffd37a;
+    --accent:#ff7b54;
+    --deep:#2b1b0f;
+    --card:#fff6e8;
+    --glass: rgba(255,255,255,0.35);
+  }
+  html,body{height:100%;margin:0;font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+  body{
+    background: linear-gradient(180deg,var(--bg),#ffd98f 60%);
+    color:var(--deep);
+    display:flex;flex-direction:column;align-items:center;
+    gap:18px;padding:18px;
+  }
+
+  header{
+    width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;
+    gap:12px;
+  }
+  .logo{
+    display:flex;align-items:center;gap:12px;
+  }
+  .logo .badge{
+    width:66px;height:66px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ffb86b);
+    box-shadow:0 6px 18px rgba(0,0,0,0.12);display:flex;align-items:center;justify-content:center;
+    color:white;font-weight:700;font-size:18px;
+  }
+  h1{margin:0;font-size:28px;letter-spacing:1px;text-shadow:0 2px 0 rgba(255,255,255,0.6)}
+  nav{display:flex;gap:8px;flex-wrap:wrap;}
+
+  button.navbtn{
+    background:var(--card);border:2px solid rgba(43,27,15,0.08);
+    padding:8px 14px;border-radius:12px;font-weight:600;cursor:pointer;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.06);
+  }
+  main{width:100%;max-width:1100px;display:grid;grid-template-columns:1fr 420px;gap:18px;align-items:start;}
+
+  /* Left column (contenido) */
+  .panel{background:var(--card);padding:18px;border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,0.06);position:relative;}
+  .hero{display:flex;gap:16px;align-items:center;}
+  .hero img{width:280px;height:auto;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.08);border:6px solid rgba(255,255,255,0.4);}
+
+  .intro{flex:1;}
+  .intro h2{margin-top:0;font-size:22px;}
+  .intro p{margin:6px 0 12px 0;line-height:1.45}
+
+  .section{margin-top:12px;}
+  .toggleContent{display:none;}
+  .cards{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+
+  .cardItem{padding:10px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.85),rgba(255,255,255,0.95));border:1px solid rgba(0,0,0,0.03)}
+  footer{width:100%;max-width:1100px;text-align:center;color:rgba(43,27,15,0.6);font-size:13px;padding:8px 0 24px 0}
+
+  /* Right column (interactivo) */
+  .rightPanel{display:flex;flex-direction:column;gap:12px;position:relative;}
+  .mascotArea{background: radial-gradient(circle at 20% 10%, rgba(255,255,255,0.4), transparent 15%), var(--glass);
+    padding:12px;border-radius:14px;min-height:200px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+    border:1px solid rgba(0,0,0,0.03)}
+  /* CSS Mouse mascot */
+  .mouse{
+    position:absolute;left:40px;top:40px;width:120px;height:100px;pointer-events:none;transform:translate(-50%,-50%);
+    transition: transform 0.12s linear;
+  }
+  .mouse .ear{width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid var(--deep);position:absolute;top:-6px;left:6px;box-shadow:0 4px 10px rgba(0,0,0,0.08)}
+  .mouse .ear.right{left:auto;right:6px}
+  .mouse .face{position:absolute;left:14px;right:14px;top:20px;background:#fff;padding:10px;border-radius:22px;border:4px solid var(--deep);display:flex;flex-direction:column;align-items:center;gap:6px}
+  .mouse .eyes{display:flex;gap:8px;}
+  .mouse .eye{width:10px;height:10px;border-radius:50%;background:var(--deep)}
+  .mouse .nose{width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid var(--deep)}
+  .speech{position:absolute;right:8px;bottom:8px;background:var(--card);padding:10px 12px;border-radius:10px;border:2px solid rgba(0,0,0,0.06);max-width:180px;font-size:13px;box-shadow:0 8px 18px rgba(0,0,0,0.06)}
+
+  /* Jenga mini */
+  .jengaArea{background:linear-gradient(180deg,#fff9ef,#fffbe7);padding:12px;border-radius:12px;border:1px dashed rgba(0,0,0,0.04);display:flex;flex-direction:column;gap:10px;align-items:center}
+  .tower{width:160px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:6px}
+  .block{width:140px;height:24px;border-radius:6px;background:linear-gradient(180deg,#ffd39c,#ffb86b);margin:4px 0;border:4px solid rgba(43,27,15,0.12);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--deep);cursor:pointer;user-select:none;transition:transform .15s}
+  .block.removed{opacity:0.18;transform:translateX(60px) rotate(6deg);pointer-events:none}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .bigbtn{padding:10px 14px;border-radius:10px;background:var(--accent);border:none;color:white;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,0.14)}
+  .smallbtn{padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid rgba(0,0,0,0.06);cursor:pointer;font-weight:600}
+
+  /* responsive */
+  @media (max-width:900px){
+    main{grid-template-columns:1fr}
+    .hero img{display:none}
+    .mouse{left:20px;top:20px;transform:scale(0.9)}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="badge">MCM</div>
+      <div>
+        <h1>Jenga Matemático</h1>
+        <div style="font-size:12px;color:rgba(43,27,15,0.6)">Mínimo Común Múltiplo — "Múltiplos en Equilibrio"</div>
+      </div>
+    </div>
+    <nav>
+      <button class="navbtn" data-show="home">Inicio</button>
+      <button class="navbtn" data-show="who">Quiénes somos</button>
+      <button class="navbtn" data-show="rules">Reglas</button>
+      <button class="navbtn" data-show="method">Metodología</button>
+      <button class="navbtn" data-show="resources">Recursos</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- LEFT: main content -->
+    <section class="panel" id="home">
+      <div class="hero">
+        <!-- Imagen del jenga (coloca assets/jenga.png) -->
+        <img src="assets/jenga.png" alt="Jenga matemático - Múltiplos en equilibrio" />
+        <div class="intro">
+          <h2>Aprende el MCM jugando</h2>
+          <p>Bienvenido al Jenga Matemático: combina estrategia y cálculo. Extrae bloques con el resultado del <strong>Mínimo Común Múltiplo</strong> y evita que la torre caiga. ¡La mascota te ayudará con retos interactivos!</p>
+          <div class="cards">
+            <div class="cardItem"><b>Nivel sugerido:</b> 6º y 7º grado — actividades cortas y colaborativas.</div>
+            <div class="cardItem"><b>Objetivo:</b> Fortalecer cálculo del MCM con dinámica lúdica y trabajo en equipo.</div>
+            <div class="cardItem"><b>Materiales:</b> 54 piezas numeradas, cartas con problemas, marcadores y tablero de respuestas.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="who" style="display:none">
+        <h3>Quiénes somos</h3>
+        <p>Proyecto creado por: Helen Saray Zuluaga, Angie Katherine Navarro, Gabriela Alejo y Cristhian Montañez — estudiantes del Liceo del Llano. Diseño orientado a enseñanza práctica y colaborativa del MCM.</p>
+      </div>
+
+      <div class="section" id="rules" style="display:none">
+        <h3>Reglas del juego</h3>
+        <ol>
+          <li>Armar la torre como en Jenga clásico.</li>
+          <li>Antes de sacar, toma una carta con un problema (ej. "un estudiante hace ejercicios cada 1 día y otro cada 3 días...").</li>
+          <li>Resuelve el MCM; busca el bloque con ese número y extráelo con cuidado.</li>
+          <li>Si la torre se derrumba, gana el equipo con más aciertos.</li>
+        </ol>
+      </div>
+
+      <div class="section" id="method" style="display:none">
+        <h3>Metodología</h3>
+        <p>Preparación → Inicio → Acción → Puntuación. Las cartas son extraídas al azar; se promueve razonamiento numérico, patrón y trabajo en equipo.</p>
+      </div>
+
+      <div class="section" id="resources" style="display:none">
+        <h3>Recursos</h3>
+        <p>Descargables: tarjetas listas para imprimir y manual. (Coloca tu archivo <code>MINIMO COMUN MULTIPLO 3.docx</code> en la carpeta <code>assets</code> para habilitar descarga.)</p>
+        <p><a id="doclink" href="assets/MINIMO COMUN MULTIPLO 3.docx" download class="smallbtn">Descargar documento del proyecto (DOCX)</a></p>
+      </div>
+
+    </section>
+
+    <!-- RIGHT: interactive -->
+    <aside class="rightPanel">
+      <div class="panel mascotArea">
+        <div class="mouse" id="mascot" style="left:120px;top:60px;">
+          <div class="ear"></div>
+          <div class="ear right"></div>
+          <div class="face">
+            <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+            <div class="nose"></div>
+            <div style="font-size:11px;color:rgba(43,27,15,0.6);margin-top:4px">¡Hola! Pide un reto</div>
+          </div>
+        </div>
+        <div class="speech" id="speech">Haz clic en <b>Nuevo reto</b> para recibir un problema.</div>
+      </div>
+
+      <div class="panel jengaArea">
+        <h3 style="margin:4px 0 6px 0;text-align:center">Mini Jenga — Extrae el bloque con el resultado del MCM</h3>
+        <div class="jengaAreaInner" style="display:flex;gap:12px;align-items:flex-start;justify-content:center;width:100%;">
+          <div class="tower" id="tower" aria-hidden="false"></div>
+        </div>
+
+        <div class="controls">
+          <button class="bigbtn" id="newProblem">Nuevo reto</button>
+          <button class="smallbtn" id="showAns">Mostrar respuesta</button>
+          <button class="smallbtn" id="resetTower">Reiniciar torre</button>
+          <button class="smallbtn" id="hint">Pista</button>
+        </div>
+
+        <div style="font-size:13px;color:rgba(43,27,15,0.7);text-align:center;margin-top:6px">
+          Problema actual: <span id="problemText">—</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    Proyecto educativo • Liceo del Llano — "Aprender matemáticas también puede ser un juego" • Guarda la carpeta <code>assets</code> con las imágenes y documentos.
+  </footer>
+
+<script>
+/* ---------- Navegación entre secciones ---------- */
+const navBtns = document.querySelectorAll('.navbtn');
+navBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const show = btn.dataset.show;
+    // ocultar todos los secciones
+    document.querySelectorAll('.panel > .section, .panel > #who, .panel > #rules, .panel > #method, .panel > #resources').forEach(s=>{
+      s.style.display='none';
+    });
+    // Resetear home to show main content
+    if(show === 'home'){
+      // hide subsections - leave hero visible
+      // home panel main shown by default; ensure subsections hidden
+      document.querySelectorAll('#home, #home .section').forEach(el => {});
+      // that means all are hidden already - nothing else
+      return;
+    }
+    // show the requested id
+    const el = document.getElementById(show);
+    if(el) el.style.display='block';
+    // scroll into view
+    el && el.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+});
+
+/* ---------- Mascota que sigue el cursor y habla ---------- */
+const mascot = document.getElementById('mascot');
+const speech = document.getElementById('speech');
+let lastMsgTimeout = null;
+document.addEventListener('mousemove', (e)=>{
+  // position mascot near cursor but constrained inside mascot area
+  const area = document.querySelector('.mascotArea').getBoundingClientRect();
+  let x = e.clientX - area.left;
+  let y = e.clientY - area.top;
+  // clamp
+  x = Math.max(40, Math.min(area.width - 40, x));
+  y = Math.max(20, Math.min(area.height - 20, y));
+  mascot.style.transform = `translate(${x - 60}px, ${y - 50}px)`;
+});
+
+// small helper to display messages
+function mascotSay(msg, timeout=3500){
+  speech.innerHTML = msg;
+  if(lastMsgTimeout) clearTimeout(lastMsgTimeout);
+  lastMsgTimeout = setTimeout(()=>{ speech.innerHTML = 'Haz clic en <b>Nuevo reto</b> para recibir un problema.' }, timeout);
+}
+
+/* ---------- Jenga tower setup ---------- */
+const towerEl = document.getElementById('tower');
+let blocks = [];
+function buildTower(){
+  towerEl.innerHTML = '';
+  blocks = [];
+  // Build 12 visible blocks for demo (real juego usa 54)
+  for(let i=1;i<=12;i++){
+    const div = document.createElement('div');
+    div.className='block';
+    // label some typical MCM results (small range) and some randoms
+    div.dataset.num = (i*2); // defaults numeric labels
+    div.textContent = div.dataset.num;
+    towerEl.appendChild(div);
+    blocks.push(div);
+  }
+}
+buildTower();
+
+/* ---------- MCM / Problem generation ---------- */
+function gcd(a,b){
+  a=Math.abs(a);b=Math.abs(b);
+  while(b!==0){ const t=a%b; a=b; b=t; } return a;
+}
+function lcm(a,b){
+  if(a===0 || b===0) return 0;
+  return Math.abs(a*b)/gcd(a,b);
+}
+
+let currentProblem = null;
+function newProblem(){
+  // choose numbers 1..12 with some difficulty
+  const a = Math.floor(Math.random()*12)+1;
+  const b = Math.floor(Math.random()*12)+1;
+  const ans = lcm(a,b);
+  currentProblem = {a,b,ans};
+  document.getElementById('problemText').textContent = `${a} y ${b} → MCM = ?`;
+  mascotSay(`¿MCM(${a}, ${b})? Busca el bloque con ${ans}!`, 6000);
+  // highlight the block if present
+  highlightBlock(ans);
+}
+function highlightBlock(ans){
+  // remove previous highlights
+  blocks.forEach(b=>{ b.style.outline=''; b.style.boxShadow=''; });
+  const found = blocks.find(b=>Number(b.dataset.num)===ans);
+  if(found){
+    found.style.boxShadow = '0 8px 18px rgba(0,0,0,0.18)';
+    found.style.outline = '4px solid rgba(255,255,255,0.6)';
+  } else {
+    mascotSay('No hay bloque con ese resultado en la torre. Puedes reiniciar para generar otros números.',4500);
+  }
+}
+
+/* clicking "Mostrar respuesta" */
+document.getElementById('showAns').addEventListener('click', ()=>{
+  if(!currentProblem){ mascotSay('Primero solicita un "Nuevo reto".'); return;}
+  mascotSay(`Respuesta: ${currentProblem.ans}`,5000);
+});
+
+/* New problem with hint */
+document.getElementById('newProblem').addEventListener('click', ()=>{
+  newProblem();
+});
+
+/* hint button */
+document.getElementById('hint').addEventListener('click', ()=>{
+  if(!currentProblem){ mascotSay('Pide nuevo reto para recibir una pista.'); return; }
+  const {a,b,ans} = currentProblem;
+  // hint: show multiples until 5th
+  const ma = Array.from({length:5},(_,i)=>a*(i+1)).join(', ');
+  const mb = Array.from({length:5},(_,i)=>b*(i+1)).join(', ');
+  mascotSay(`Múltiplos de ${a}: ${ma}. Múltiplos de ${b}: ${mb}.`,7000);
+});
+
+/* Clicking a block: simulate extracting if matches answer */
+towerEl.addEventListener('click', (ev)=>{
+  const block = ev.target.closest('.block');
+  if(!block) return;
+  if(!currentProblem){ mascotSay('Resuelve un reto primero (Nuevo reto).'); return; }
+  if(Number(block.dataset.num) === currentProblem.ans){
+    block.classList.add('removed');
+    mascotSay('¡Bien! Has sacado el bloque correcto. Gira turno.',4000);
+  } else {
+    mascotSay('Ese no es el bloque correcto. Ten cuidado con la torre...',3000);
+    // small wobble effect
+    block.style.transform = 'translateX(6px) rotate(2deg)';
+    setTimeout(()=>{ block.style.transform=''; },220);
+  }
+});
+
+/* reset tower */
+document.getElementById('resetTower').addEventListener('click', ()=>{
+  buildTower();
+  mascotSay('Torre reiniciada. Buena suerte!',3000);
+  currentProblem = null;
+  document.getElementById('problemText').textContent = '—';
+});
+
+/* create a quick mapping of blocks to realistic MCM numbers
+   For better educational alignment, let's label blocks with common MCM results:
+*/
+function labelBlocksWithMCM(){
+  const preset = [2,3,4,6,8,9,10,12,14,15,18,20];
+  blocks.forEach((b,i)=>{ b.dataset.num = preset[i] || (i+1); b.textContent = b.dataset.num; b.classList.remove('removed'); b.style.opacity=1; b.style.transform=''; b.style.boxShadow=''; b.style.outline=''; });
+}
+labelBlocksWithMCM();
+
+/* welcome message */
+mascotSay('¡Hola! Soy tu ratoncito guía. Haz clic en "Nuevo reto".',6000);
+
+/* Small accessibility: Enter key triggers a new problem */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') newProblem();
+});
+</script>
+</body>
+</html>
